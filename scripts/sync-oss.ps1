@@ -45,7 +45,11 @@ try {
         "src/tests/Feature/Admin",
         "docs/specs/01_admin_management.md",
         "src/public/google8fd9a5a1846fc1bd.html",
-        "src/public/google*.html"
+        "src/public/google*.html",
+        "src/public/BingSiteAuth.xml",
+        "src/public/llms.txt",
+        "scripts/sync-oss.sh",
+        "scripts/sync-oss.ps1"
     )
 
     foreach ($path in $excludePaths) {
