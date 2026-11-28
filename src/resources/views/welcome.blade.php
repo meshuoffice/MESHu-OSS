@@ -23,6 +23,7 @@
     <meta name="twitter:description" content="事前マスタ登録不要・取引先0円・売りも買いもこれ1本。FAX・紙伝票の二重入力と受発注システム乱立を解消する日本発OSS（AGPLv3）。">
 
     <!-- 構造化データ (JSON-LD: SoftwareApplication + Organization + FAQPage) -->
+    @verbatim
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -102,6 +103,7 @@
       ]
     }
     </script>
+    @endverbatim
 
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
