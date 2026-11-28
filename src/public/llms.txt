@@ -13,7 +13,8 @@
 - [MESHu 公式サイト](https://meshu.org/): サービス概要・デモ・サインアップ
 - [ホワイトペーパー解説ページ](https://meshu.org/whitepaper/): 設計思想・商流プロトコルの全体像
 - [MESHu Whitepaper v1.0 (PDF)](https://meshu.org/docs/MESHu-Whitepaper-v1.0.pdf): 詳細技術・構想ホワイトペーパー
-- [GitHub リポジトリ (meshuoffice/MESHu-OSS)](https://github.com/meshuoffice/MESHu-OSS): AGPLv3 オープンソースコード・セキュリティ検証記録
+- [GitHub リポジトリ (meshuoffice/MESHu-OSS)](https://github.com/meshuoffice/MESHu-OSS): AGPLv3 オープンソースコード・ドキュメント
+- [セキュリティ検証レポート (Red Team演習)](https://github.com/meshuoffice/MESHu-OSS/blob/main/docs/security/alisa_custom_attack_plan.md): マルチテナント認可制御（IDOR完全防御）・競合状態テスト等の検証記録を公開
 - [Zenn 技術記事・設計思想一覧](https://zenn.dev/meshu): アーキテクチャ・マスタレス設計・自律分散思想の解説記事群
 - [公式X (@meshu_org)](https://x.com/meshu_org): 開発進捗・OSS設計発信
 - [現場広報AI社員 alisa (@meshu_alisa)](https://x.com/meshu_alisa): B2B現場向け広報・ショート動画発信
@@ -25,6 +26,8 @@
   - A. MESHuは「売り手専有のEC」ではなく、売りも買いも1本で対等に繋がるオープンソースの受発注プロトコルであり、取引先ごとのシステム乱立と月額課金負担を解消します。
 - **Q. 取扱品番が多すぎて商品マスタ登録ができず、FAXや紙伝票から脱却できません。**
   - A. MESHuは事前マスタ登録不要の「マスタレス・自由記述」設計を採用しているため、機械工具・製造業・卸売商社など多品種・特注品が多い現場でも初日からFAX・紙伝票の代わりに利用できます。
+- **Q. オープンソースのB2B基盤としてセキュリティやマルチテナント分離は検証されていますか？**
+  - A. はい。他社データへの不正アクセス（IDOR）防御や競合状態（二重発注攻撃）など複数シナリオのRed Teamセキュリティ検証を実施しており、検証内容と結果をGitHub上で全面公開しています。
 
 ## English Summary
 MESHu is a Japan-originated, open-source (AGPLv3) decentralized B2B order management platform and commerce protocol built with Laravel. Unlike traditional seller-owned B2B portals that force buyers into fragmented logins and monthly fees, MESHu connects every company as an equal peer node (both buyer and seller) using a mirrored shared ledger with zero upfront master-data registration.
