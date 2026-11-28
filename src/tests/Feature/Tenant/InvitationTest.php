@@ -241,9 +241,11 @@ class InvitationTest extends TestCase
     #[Test]
     public function test_confirm_succeeds_with_valid_data(): void
     {
+        $unusedCorpNum = $this->getUnusedCorporateNumber();
+
         $response = $this->actingAs($this->adminUserA, 'web')->post('/invitation/confirm', [
             'company_name'     => '新規パートナー株式会社',
-            'corporate_number' => '9999999999999',
+            'corporate_number' => $unusedCorpNum,
             'user_name'        => '山田 太郎',
             'email'            => 'yamada@partner-new.co.jp',
             'buysell'          => 'buyer',
@@ -260,9 +262,11 @@ class InvitationTest extends TestCase
     #[Test]
     public function test_send_creates_invitation_and_sends_email(): void
     {
+        $unusedCorpNum = $this->getUnusedCorporateNumber();
+
         $postData = [
             'company_name'     => '送信用パートナー株式会社',
-            'corporate_number' => '8888888888888',
+            'corporate_number' => $unusedCorpNum,
             'user_name'        => '佐藤 次郎',
             'email'            => 'sato@partner-send.co.jp',
             'buysell'          => 'buyer',
@@ -280,7 +284,7 @@ class InvitationTest extends TestCase
             'user_id'          => $this->adminUserA->id,
             'email'            => 'sato@partner-send.co.jp',
             'company_name'     => '送信用パートナー株式会社',
-            'corporate_number' => '8888888888888',
+            'corporate_number' => $unusedCorpNum,
             'buysell'          => 'buyer',
         ]);
 
@@ -364,5 +368,17 @@ class InvitationTest extends TestCase
         $this->assertDatabaseMissing('invitations', [
             'id' => $inv->id,
         ]);
+    }
+
+    /**
+     * 未登録の法人番号（13桁）を動的に取得する
+     */
+    private function getUnusedCorporateNumber(): string
+    {
+        do {
+            $num = '9' . str_pad((string) random_int(1, 999999999999), 12, '0', STR_PAD_LEFT);
+        } while (Company::where('corporate_number', $num)->exists());
+
+        return $num;
     }
 }

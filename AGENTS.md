@@ -13,3 +13,7 @@
 - **mshdev (CI4) の完全踏襲**: URL体系、デザイン・コンポーネント配置、ステータス遷移、文言は mshdev を踏襲すること。
 - **Laravel 11 コンポーネントの積極活用**: メール送信（Mailable）、テンプレート（Blade）などフレームワーク標準機能を最大限活用すること。
 - **テストの自動検証**: 機能追加・変更時は Feature テストを作成・更新し、`php artisan test` で検証可能な状態を維持すること。
+
+## 4. 本番環境（meshu.org）の運用前提
+- `meshu.org` の本番機は **Docker Compose 環境**（PHPコンテナのサービス名: `app`）で運用されている。
+- 本番機向けの `php artisan` や `composer` 等のコマンドを提示する際は、ホスト直接実行ではなく **`docker compose exec app ...`** 形式を標準とすること。
