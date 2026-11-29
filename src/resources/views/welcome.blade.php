@@ -353,7 +353,7 @@
                 <a href="#features" class="nav-link">主な仕様</a>
                 <a href="#comparison" class="nav-link">比較</a>
                 <a href="#faq" class="nav-link">よくある質問</a>
-                <a href="/whitepaper" class="nav-link">技術白書</a>
+                <a href="/whitepaper/" class="nav-link">技術白書</a>
             </nav>
             <div class="header-actions">
                 <a href="{{ route('signup') }}" class="btn btn-primary btn-sm">無料で始める</a>
@@ -664,7 +664,7 @@
                 </div>
 
                 <div class="resources-grid">
-                    <a href="/whitepaper" class="resource-card">
+                    <a href="/whitepaper/" class="resource-card">
                         <span class="resource-badge">Whitepaper</span>
                         <h3>技術白書（設計構想）</h3>
                         <p>自律分散型B2B商流プロトコル「MESHu」の全体像と、公共のデジタル公道を目指す背景を詳しく解説しています。</p>
@@ -707,7 +707,7 @@
             </div>
             <div class="footer-links" style="display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
                 <a href="https://meshu.org" style="color: #94a3b8; text-decoration: none; font-size: 0.875rem;">公式サイト</a>
-                <a href="/whitepaper" style="color: #94a3b8; text-decoration: none; font-size: 0.875rem;">技術白書 (White Paper)</a>
+                <a href="/whitepaper/" style="color: #94a3b8; text-decoration: none; font-size: 0.875rem;">技術白書 (White Paper)</a>
                 <a href="https://github.com/meshuoffice/MESHu-OSS" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: none; font-size: 0.875rem;">GitHub (OSS)</a>
                 <a href="https://zenn.dev/meshu" target="_blank" rel="noopener noreferrer" style="color: #94a3b8; text-decoration: none; font-size: 0.875rem;">Zenn 技術記事</a>
                 <a href="https://meshu.org/llms.txt" style="color: #94a3b8; text-decoration: none; font-size: 0.875rem;">llms.txt</a>
