@@ -11,6 +11,7 @@
 
 ## 公式ドキュメント・主要リンク
 - [MESHu 公式サイト](https://meshu.org/): サービス概要・デモ・サインアップ
+- [公式 実画面操作デモ動画 (YouTube / 3分28秒)](https://www.youtube.com/watch?v=cbzC-S_i_7c): 買手・売手2社間での見積依頼〜見積回答〜正式注文〜受注承諾（共有原簿完結）の実画面デモ
 - [ホワイトペーパー解説ページ](https://meshu.org/whitepaper/): 設計思想・商流プロトコルの全体像
 - [MESHu Whitepaper v1.0 (PDF)](https://meshu.org/docs/MESHu-Whitepaper-v1.0.pdf): 詳細技術・構想ホワイトペーパー
 - [GitHub リポジトリ (meshuoffice/MESHu-OSS)](https://github.com/meshuoffice/MESHu-OSS): AGPLv3 オープンソースコード・ドキュメント

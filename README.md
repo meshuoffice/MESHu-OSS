@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="#-実画面操作デモ3分半">操作デモ動画</a> •
   <a href="#-プロジェクト理念-the-meshu-philosophy">プロジェクト理念</a> •
   <a href="#-主な機能">機能一覧</a> •
   <a href="#-クイックスタート-docker">クイックスタート</a> •
@@ -21,6 +22,16 @@
   <a href="./docs/README.md">ドキュメント</a> •
   <a href="https://x.com/meshu_org">公式 𝕏 (@meshu_org)</a>
 </p>
+
+---
+
+## 🎬 実画面操作デモ（3分半）
+
+買手（株式会社サンプル商事）と売手（株式会社テスト販売）の2社間で、事前商品マスタ登録なしの見積依頼〜見積回答〜正式注文〜受注承諾（取引成立）までが1本の「共有原簿」上で完結する操作デモ動画です。
+
+[![【実画面デモ】FAX・打ち直しゼロの無料B2B受発注システム「MESHu」](https://img.youtube.com/vi/cbzC-S_i_7c/maxresdefault.jpg)](https://www.youtube.com/watch?v=cbzC-S_i_7c)
+
+▶ **[YouTube で実画面操作デモを見る（3分28秒）](https://www.youtube.com/watch?v=cbzC-S_i_7c)**
 
 ---
 

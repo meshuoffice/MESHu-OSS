@@ -64,6 +64,16 @@
           ]
         },
         {
+          "@type": "VideoObject",
+          "name": "【実画面デモ】FAX・打ち直しゼロの無料B2B受発注システム「MESHu」｜見積依頼〜受注承諾まで3分半で解説",
+          "description": "買手と売手の2社間で、商品マスタの事前登録なしに見積依頼・見積回答・正式注文・受注承諾（取引成立）までが1本の共有原簿上で完結するMESHuの実画面操作デモ動画です。",
+          "thumbnailUrl": "https://img.youtube.com/vi/cbzC-S_i_7c/maxresdefault.jpg",
+          "uploadDate": "2026-11-29T18:00:00+09:00",
+          "duration": "PT3M28S",
+          "contentUrl": "https://www.youtube.com/watch?v=cbzC-S_i_7c",
+          "embedUrl": "https://www.youtube-nocookie.com/embed/cbzC-S_i_7c"
+        },
+        {
           "@type": "FAQPage",
           "mainEntity": [
             {
@@ -272,6 +282,61 @@
             border-radius: 9999px;
             margin-bottom: 0.6rem;
         }
+        .demo-video-wrap {
+            max-width: 920px;
+            margin: 0 auto;
+            position: relative;
+            aspect-ratio: 16 / 9;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #0f172a;
+            border: 1px solid var(--color-border);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        }
+        .demo-video-wrap iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        .demo-chapters {
+            max-width: 920px;
+            margin: 1.5rem auto 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        .demo-chapter-link {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.7rem 0.95rem;
+            background: #ffffff;
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--color-text-dark);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+        .demo-chapter-link:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+            transform: translateY(-1px);
+        }
+        .demo-chapter-time {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            background: rgba(79, 70, 229, 0.08);
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -283,6 +348,7 @@
                 <span class="logo-text">MESH<span class="logo-accent">u</span></span>
             </a>
             <nav class="nav" aria-label="メインナビゲーション">
+                <a href="#demo" class="nav-link">操作デモ</a>
                 <a href="#concept" class="nav-link">コンセプト</a>
                 <a href="#features" class="nav-link">主な仕様</a>
                 <a href="#comparison" class="nav-link">比較</a>
@@ -311,7 +377,7 @@
                     </p>
                     <div class="hero-buttons">
                         <a href="{{ route('signup') }}" class="btn btn-primary btn-lg">無料でアカウント作成</a>
-                        <a href="#comparison" class="btn btn-outline btn-lg">従来システムとの違いを見る</a>
+                        <a href="#demo" class="btn btn-outline btn-lg">▶ 3分半の操作デモを見る</a>
                     </div>
                 </div>
                 <div class="hero-visual">
@@ -342,6 +408,47 @@
                             <text x="300" y="284" text-anchor="middle" class="node-text">買</text>
                         </svg>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 実画面操作デモ動画セクション -->
+        <section id="demo" class="seo-section bg-light">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Live Demo</span>
+                    <h2>3分半でわかる MESHu 実画面操作デモ</h2>
+                    <p>買手（株式会社サンプル商事）と売手（株式会社テスト販売）の2社間で、事前マスタ登録なしの見積依頼から見積回答・正式注文・受注承諾までが1本の「共有原簿」上で完結する流れをご覧いただけます。</p>
+                </div>
+
+                <div class="demo-video-wrap">
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/cbzC-S_i_7c?rel=0"
+                        title="【実画面デモ】FAX・打ち直しゼロの無料B2B受発注システム「MESHu」｜見積依頼〜受注承諾まで3分半で解説"
+                        loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="demo-chapters" aria-label="デモ動画チャプター">
+                    <a href="https://www.youtube.com/watch?v=cbzC-S_i_7c&t=6s" target="_blank" rel="noopener noreferrer" class="demo-chapter-link">
+                        <span class="demo-chapter-time">0:06</span>
+                        <span>STEP 1｜見積依頼（買手）</span>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=cbzC-S_i_7c&t=66s" target="_blank" rel="noopener noreferrer" class="demo-chapter-link">
+                        <span class="demo-chapter-time">1:06</span>
+                        <span>STEP 2｜見積回答（売手）</span>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=cbzC-S_i_7c&t=117s" target="_blank" rel="noopener noreferrer" class="demo-chapter-link">
+                        <span class="demo-chapter-time">1:57</span>
+                        <span>STEP 3｜正式注文（買手）</span>
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=cbzC-S_i_7c&t=156s" target="_blank" rel="noopener noreferrer" class="demo-chapter-link">
+                        <span class="demo-chapter-time">2:36</span>
+                        <span>STEP 4｜受注承諾（売手）</span>
+                    </a>
                 </div>
             </div>
         </section>
