@@ -1,3 +1,7 @@
+<p align="right">
+  🌐 <strong>日本語</strong> | <a href="./README.en.md">English</a>
+</p>
+
 # MESHu (B2B Transaction Platform)
 
 <p align="center">
