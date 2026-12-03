@@ -34,5 +34,6 @@ Thumbs.db
 .zed/
 *.log
 
-# Local AI agent skills (contains local machine paths)
-.agents/skills/
+# Local AI agent configs & skills (not needed for OSS deployment)
+.agents/
+AGENTS.md
