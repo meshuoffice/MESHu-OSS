@@ -33,7 +33,12 @@ Route::get('/whitepaper', function () {
     if (!file_exists($path)) {
         abort(404);
     }
-    return response(file_get_contents($path), 200, [
+    $html = file_get_contents($path);
+    $gaTag = trim(view('partials.ga4')->render());
+    if ($gaTag !== '') {
+        $html = preg_replace('/<head(\s[^>]*)?>/i', "$0\n" . $gaTag, $html, 1) ?? $html;
+    }
+    return response($html, 200, [
         'Content-Type' => 'text/html; charset=UTF-8',
     ]);
 })->name('whitepaper');
