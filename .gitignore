@@ -33,3 +33,6 @@ Thumbs.db
 .nova/
 .zed/
 *.log
+
+# Local AI agent skills (contains local machine paths)
+.agents/skills/

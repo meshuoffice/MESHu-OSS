@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('partials.ga4')
     <title>MESHu（メッシュ）｜無料・オープンソースのB2B受発注システム（マスタ不要・FAX脱却）</title>
     <meta name="description" content="MESHu（メッシュ）は、事前マスタ登録不要・取引先も月額0円で始められる日本発のオープンソース（AGPLv3）B2B受発注システムです。売りも買いもこれ1本で対等に直結し、FAX・紙伝票の打ち直しや取引先ごとのシステム乱立を解消します。">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">

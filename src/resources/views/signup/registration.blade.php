@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @include('partials.ga4')
     <meta name="description" content="MESHu（メッシュ）のアカウント登録画面です。必要事項を入力して次へ進んでください。">
     <title>アカウント作成 - MESHu</title>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
