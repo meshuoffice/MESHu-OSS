@@ -50,13 +50,74 @@ class ProfileController extends Controller
             }
         }
 
+        $mcpTokens = $user->tokens()
+            ->orderBy('created_at', 'desc')
+            ->get(['id', 'name', 'abilities', 'last_used_at', 'created_at']);
+
         return view('profile.edit', [
             'activeMenu'        => 'profile',
             'companyName'       => $company->name ?? '',
             'userName'          => $user->user_name,
             'user'              => $user,
             'assignedCompanies' => $assignedCompanies,
+            'mcpTokens'         => $mcpTokens,
+            'mcpEndpoint'       => url('/mcp'),
         ]);
+    }
+
+    /**
+     * AI連携（MCP）Read-Only APIトークン発行
+     */
+    public function createMcpToken(Request $request): RedirectResponse
+    {
+        $user = Auth::guard('web')->user();
+        if (!$user) {
+            return redirect()->route('dashboard')->with('error', 'ユーザー情報が見つかりません。');
+        }
+
+        $validated = $request->validate([
+            'token_name' => ['required', 'string', 'max:60'],
+        ], [
+            'token_name.required' => 'トークン名を入力してください。',
+            'token_name.max'      => 'トークン名は60文字以内で入力してください。',
+        ]);
+
+        if ($user->tokens()->count() >= 10) {
+            return redirect()->route('tenant.profile')
+                ->with('mcp_error', '発行できるMCPトークンは最大10件までです。不要なトークンを失効してから再発行してください。')
+                ->withFragment('mcp-tokens');
+        }
+
+        $tokenName = trim($validated['token_name']);
+        $newToken = $user->createToken($tokenName, ['mcp:read']);
+
+        return redirect()->route('tenant.profile')
+            ->with('new_mcp_token', $newToken->plainTextToken)
+            ->with('new_mcp_token_name', $tokenName)
+            ->withFragment('mcp-tokens');
+    }
+
+    /**
+     * AI連携（MCP）APIトークン失効（自ユーザー所有トークンのみ許可）
+     */
+    public function revokeMcpToken(int $tokenId): RedirectResponse
+    {
+        $user = Auth::guard('web')->user();
+        if (!$user) {
+            return redirect()->route('dashboard')->with('error', 'ユーザー情報が見つかりません。');
+        }
+
+        $deleted = $user->tokens()->where('id', $tokenId)->delete();
+
+        if ($deleted === 0) {
+            return redirect()->route('tenant.profile')
+                ->with('mcp_error', '指定されたトークンが見つからないか、操作権限がありません。')
+                ->withFragment('mcp-tokens');
+        }
+
+        return redirect()->route('tenant.profile')
+            ->with('mcp_success', 'MCPトークンを失効（削除）しました。')
+            ->withFragment('mcp-tokens');
     }
 
     /**

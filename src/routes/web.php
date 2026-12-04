@@ -277,6 +277,8 @@ Route::middleware(['auth:web'])->group(function () {
         Route::post('/confirm', [\App\Http\Controllers\Tenant\ProfileController::class, 'confirm'])->name('tenant.profile.confirm');
         Route::post('/update', [\App\Http\Controllers\Tenant\ProfileController::class, 'update'])->name('tenant.profile.update');
         Route::get('/complete', [\App\Http\Controllers\Tenant\ProfileController::class, 'complete'])->name('tenant.profile.complete');
+        Route::post('/mcp-tokens', [\App\Http\Controllers\Tenant\ProfileController::class, 'createMcpToken'])->name('tenant.profile.mcp_tokens.store');
+        Route::delete('/mcp-tokens/{tokenId}', [\App\Http\Controllers\Tenant\ProfileController::class, 'revokeMcpToken'])->whereNumber('tokenId')->name('tenant.profile.mcp_tokens.destroy');
     });
 
     // 招待先管理 (mshdev 準拠: /invitation)
@@ -393,7 +395,7 @@ Route::middleware(['auth:web'])->group(function () {
 
 
 // グローバルURLパラメータ制約（システム予約ルートや事務局ルートとの競合回避）
-Route::pattern('url_code', '^(?!(signup|dashboard|settings|users|link|invitation|notice|profile|contact|logout|buy|sell|transactions|transaction|chat|manual|faq|help|owntop|ownlogout|owncorp|ownnotice|owner|admin|up|api|own-.*)$)[a-zA-Z0-9_\-]+');
+Route::pattern('url_code', '^(?!(signup|dashboard|settings|users|link|invitation|notice|profile|contact|logout|buy|sell|transactions|transaction|chat|manual|faq|help|owntop|ownlogout|owncorp|ownnotice|owner|admin|up|api|mcp|own-.*)$)[a-zA-Z0-9_\-]+');
 
 
 // 5. 企業別ログイン・パスワード再設定ルート（/{url_code}）
