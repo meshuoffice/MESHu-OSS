@@ -1,5 +1,7 @@
 # MESHu × MCP（Model Context Protocol）活用アイデア回答集
 
+[English version](./mcp_ideas_en.md)
+
 ## 問い
 日本発のオープンソース（AGPLv3）B2B受発注プラットフォーム「MESHu」（https://meshu.org / https://meshu.org/llms.txt）が、公式 MCP サーバー機能を実装しました。
 マスタレス（自由記述）・鏡合わせの共有原簿・対等ノード・3層ゼロトラスト権限（企業×担当取引先スコープ）といった MESHu の特性を活かし、MCP 経由でどのような活用アイデアが考えられますか？
