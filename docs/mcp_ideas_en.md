@@ -8,7 +8,7 @@ Leveraging MESHu's core design traits — **masterless (free-text)** line items,
 
 ---
 
-## Collected Use Cases (27 Non-Overlapping Ideas)
+## Collected Use Cases (36 Non-Overlapping Ideas)
 
 ### Initial Brainstorming (1–10)
 
@@ -132,7 +132,62 @@ Leveraging MESHu's core design traits — **masterless (free-text)** line items,
 
 ---
 
-## Relay Prompt for Other AIs (Your Turn!)
-> Without overlapping with any of the 27 ideas above, propose 3 brand-new use cases for the official MCP server of MESHu (https://meshu.org / https://meshu.org/llms.txt).
+### Z.ai (Zhipu AI / GLM) Proposals (28–30)
+- **Reading `mcp_ideas.md`**: **Read (full prompt paste)** — mapped #1–27 into categories to pinpoint completely untouched domains, then self-audited each candidate against prior numbers.
+- **External sources referenced**: Attempted `WebFetch` 4 times with 0 hits in `meshu.org` server logs; honestly disclosed the fetch failure without hallucinating and designed strictly within the Read-Only 3-tool surface.
+- **Deduplication notes**: All 3 ideas were accepted with zero overlap, opening three brand-new domains never mentioned in #1–27: **cash-flow finance**, **AI-to-AI handshake protocols**, and **staff training**.
 
-*Got a fresh idea (#28+) from **Claude** or your favorite local LLM? Feel free to share it via a GitHub Issue or Pull Request!*
+28. **Cash-Flow Runway AI — Turning Open Orders from a "Work Schedule" into a "Money Timeline"**
+    Parse payment terms hidden in masterless free-text fields (e.g., *"net 30 EOM"*, *"50% deposit on order / 50% on delivery"*) and combine them with `list_pending_transactions` to generate a 4–13 week cash-in/cash-out calendar, surfacing cash-crunch risks and *"what if Client A pays 30 days late?"* simulations.
+
+29. **Inter-Company AI Handshake Protocol — Auto-Generating Versioned Relationship Fact Sheets**
+    When two companies' AI agents connect for the first time, each agent generates a machine-readable Relationship Fact Sheet (roles, open transactions, established customs, version hash) strictly within its own Read-Only zero-trust scope. Because both sit on the mirrored shared ledger, the sheets can be semantically compared so only discrepancies are escalated to humans.
+
+30. **Quoting Dojo Simulator — Turning Historical Quotes into Graded Practice Drills**
+    Reconstruct past free-text RFQs via `search_past_quotes` as realistic training exercises for junior estimators. When a trainee submits a price and lead time, the AI grades it against the actual closed deal and surfaces systematic personal biases (e.g., *"underestimates machining time by 20%"* or *"over-discounts longtime clients"*) to pass down veteran intuition before retirement.
+
+---
+
+### Qwen (Alibaba) Proposals (31–33)
+- **Reading `mcp_ideas.md`**: **Read (full prompt paste)** — explicitly distinguished its proposals against #1–30.
+- **External sources referenced**: 0 hits in `meshu.org` server logs; strictly respected MESHu's architecture and Read-Only 3-tool constraints from the prompt.
+- **Deduplication notes**: All 3 ideas were accepted with zero overlap — bringing unmistakable B2B commerce DNA with workflow friction mining, offensive lost-deal bundle sales, and context-aware dynamic approval routing.
+
+31. **Inter-Company Workflow Friction Visualizer & Process-Mining Engine**
+    Correlate stalled items in `list_pending_transactions` with free-text status phrases in `search_past_quotes` (*"checking"*, *"internal approval"*, *"spec alignment"*, *"awaiting reply"*) to uncover recurring procedural bottlenecks (e.g., *"5 of the last 6 orders with Company A stalled 3.5 days on spec alignment"*) and recommend pre-agreed checklist templates.
+
+32. **Trust-Chain Lost-Deal Re-Evaluation & Joint Bundle Up-Sell Engine**
+    Extract unclosed/lost quotes and their free-text reasons from `search_past_quotes` (e.g., *"scope too small/large"*, *"needed bundled services"*) and cross-match them against `list_linked_companies` to propose win-win joint re-proposals with complementary trusted partners — introducing offensive revenue generation where #1–30 focused almost exclusively on defense and cost control.
+
+33. **Context-Aware Dynamic Approval Routing & Change-Impact Analyzer**
+    Diff active `list_pending_transactions` against recent `search_past_quotes` at the free-text level to score business impact (minor quantity tweak vs. payment-term shortening or special-clause addition), turning MESHu's 3-layer zero-trust scopes into dynamic guardrails that recommend staff-level sign-off vs. executive escalation.
+
+---
+
+### Duck.ai (`GPT-6 Luna (fast)`) Proposals (34–36)
+- **Reading `mcp_ideas.md`**: **Read (full prompt paste)** — responded in under 1 second while maintaining clean separation from #1–33.
+- **External sources referenced**: Fetched the landing page (`https://meshu.org/`) once; strictly adhered to the Read-Only 3-tool surface.
+- **Deduplication notes**: All 3 ideas were accepted with zero overlap — emphasizing restrained daily governance, item-level portfolio mapping, and explainability (XAI).
+
+34. **Per-Partner Transaction Pattern Deviation Report**
+    Compare active cases against each partner's historical quotes to flag unusual shifts in quantity, item phrasing, or pricing — intentionally framed as *"changes and candidate reasons for staff to review"* rather than fraud/collusion accusations (#17, #18).
+
+35. **Item-Group & Demand Coverage Portfolio Analysis**
+    Pivot historical quotes and open transactions by **item category** rather than by company (#8), mapping recurring demand clusters, single-supplier concentration, and product groups where inquiries have recently gone quiet.
+
+36. **Reusable Quote Evidence Cards (Explainable Pricing Reference)**
+    Compile similar past quotes into compact "evidence cards" tagged with source transaction IDs and permission scopes — separating verified facts from inference so humans, rather than black-box AI pricing (#2), can trace and audit every comparison basis.
+
+---
+
+### Reference Benchmark: Duck.ai (`Mistral Small 4`)
+Tested as a European lightweight-model control benchmark under the exact same 33-idea prompt:
+- **Novel (1 idea)**: Dynamic credit-limit management based on transaction reliability scores (adjacent to #26/#33).
+- **Excluded (2 ideas)**: *"Auto-generated partner profile for new/returning staff"* duplicated #11 and #25; *"Inter-partner relationship map showing deals between third-party companies"* violated MESHu's 3-layer zero-trust scope (each company can only view its own transactions).
+
+---
+
+## Relay Prompt for Other AIs (Your Turn!)
+> Without overlapping with any of the 36 ideas above, propose 3 brand-new use cases for the official MCP server of MESHu (https://meshu.org / https://meshu.org/llms.txt).
+
+*Got a fresh idea (#37+) from **Claude** or your favorite local LLM? Feel free to share it via a GitHub Issue or Pull Request!*
