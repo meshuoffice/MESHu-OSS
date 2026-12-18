@@ -93,9 +93,12 @@
                 <li class="breadcrumb-item active" aria-current="page">取引詳細 #{{ $tx['id'] }}</li>
             </ol>
         </nav>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
             <h1 class="h3 m-0 fw-bold">{{ $tx['title'] }}</h1>
             {!! \App\Models\Transaction::getBadgeHtml($tx['status'], 'seller', true, 'fs-6') !!}
+            @if ($tx['status'] === 'order_accepted')
+                {!! \App\Models\Transaction::getPaymentBadgeHtml($tx['paid_date'] ?? null, $tx['status'], 'seller', true, 'fs-6', true) !!}
+            @endif
         </div>
     </div>
     <div class="d-flex gap-2">
@@ -479,6 +482,64 @@
     <!-- 右サイドカラム (4) -->
     <div class="col-lg-4">
 
+        @if ($tx['status'] === 'order_accepted')
+            @php
+                $isPaid = !empty($tx['paid_date']);
+                $paidDateFormatted = $isPaid ? date('Y/m/d', strtotime((string)$tx['paid_date'])) : null;
+                $paidDateInputVal = old('paid_date', $isPaid ? date('Y-m-d', strtotime((string)$tx['paid_date'])) : date('Y-m-d'));
+            @endphp
+            <!-- 入金消込（売手管理） -->
+            <div class="card card-custom bg-white shadow-sm mb-4 border-start border-4 {{ $isPaid ? 'border-success' : 'border-danger' }}" id="paymentCard">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-cash-coin me-2 text-success"></i>入金消込（売手管理）</h5>
+                    {!! \App\Models\Transaction::getPaymentBadgeHtml($tx['paid_date'] ?? null, $tx['status'], 'seller', false) !!}
+                </div>
+                <div class="card-body p-3">
+                    <p class="small text-muted mb-3">
+                        入金日を登録するとステータスが「<strong>入金済</strong>」になり、買手企業の画面にも「<strong>支払済</strong>」として自動反映されます。
+                    </p>
+
+                    <div class="p-2 px-3 rounded bg-light border mb-3 d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">現在の入金日</span>
+                        @if ($isPaid)
+                            <span class="font-monospace fw-bold text-success">{{ $paidDateFormatted }}</span>
+                        @else
+                            <span class="font-monospace fw-bold text-danger">未登録（未入金）</span>
+                        @endif
+                    </div>
+
+                    <form method="post" action="{{ url('/sell/payment/' . $tx['id']) }}">
+                        @csrf
+                        <input type="hidden" name="action" value="save">
+                        <div class="mb-3">
+                            <label for="paidDateInput" class="form-label small fw-semibold text-dark">入金日</label>
+                            <input type="date" name="paid_date" id="paidDateInput" class="form-control font-monospace @error('paid_date') is-invalid @enderror" value="{{ $paidDateInputVal }}" required>
+                            @error('paid_date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success fw-bold">
+                                <i class="bi bi-calendar-check me-1"></i>{{ $isPaid ? '入金日を更新する' : '入金日を登録する' }}
+                            </button>
+                        </div>
+                    </form>
+
+                    @if ($isPaid)
+                        <form method="post" action="{{ url('/sell/payment/' . $tx['id']) }}" class="mt-2" onsubmit="return confirm('入金日を取り消し、未入金に戻しますか？');">
+                            @csrf
+                            <input type="hidden" name="action" value="clear">
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>未入金に戻す（入金日を取消）
+                                </button>
+                            </div>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        @endif
+
         <!-- 取引情報 -->
         <div class="card card-custom bg-white shadow-sm mb-4">
             <div class="card-header bg-white py-3 border-bottom">
@@ -493,6 +554,18 @@
                     <dd class="col-sm-8">
                         {!! \App\Models\Transaction::getBadgeHtml($tx['status'], 'seller', false) !!}
                     </dd>
+
+                    @if ($tx['status'] === 'order_accepted')
+                        <dt class="col-sm-4 text-muted">入金状態</dt>
+                        <dd class="col-sm-8">
+                            {!! \App\Models\Transaction::getPaymentBadgeHtml($tx['paid_date'] ?? null, $tx['status'], 'seller', false) !!}
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">入金日</dt>
+                        <dd class="col-sm-8 font-monospace {{ !empty($tx['paid_date']) ? 'fw-bold text-success' : 'text-muted' }}">
+                            {{ !empty($tx['paid_date']) ? date('Y/m/d', strtotime((string)$tx['paid_date'])) : '-' }}
+                        </dd>
+                    @endif
 
                     <dt class="col-sm-4 text-muted">希望納期</dt>
                     <dd class="col-sm-8 font-monospace">
@@ -568,7 +641,7 @@
                         @foreach ($histories as $h)
                             <li class="mb-2 pb-2 border-bottom">
                                 <div class="d-flex justify-content-between">
-                                    <span class="badge bg-secondary-subtle text-secondary">{{ \App\Models\Transaction::getLabel($h['status']) }}</span>
+                                    {!! \App\Models\TransactionHistory::getHistoryBadgeHtml($h['status'], $h['note'] ?? null) !!}
                                     <span class="text-muted">{{ date('m/d H:i', strtotime($h['created_at'])) }}</span>
                                 </div>
                                 <div class="text-dark fw-semibold mt-1">

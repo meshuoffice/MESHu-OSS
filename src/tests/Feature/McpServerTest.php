@@ -256,4 +256,61 @@ class McpServerTest extends TestCase
             ->assertDontSee('超硬ドリル極秘')
             ->assertDontSee('超硬ドリル他社');
     }
+
+    #[Test]
+    public function MCPツールで売手は未入金・買手は未払金として鏡合わせで照会できる(): void
+    {
+        $sellerCompany = $this->createCompany('MCP売手株式会社');
+        $buyerCompany = $this->createCompany('MCP買手株式会社');
+        $sellerUser = $this->createUser($sellerCompany, 'admin', 1);
+        $buyerUser = $this->createUser($buyerCompany, 'admin', 1);
+
+        $link = CompanyLink::create([
+            'buyer_company_id' => $buyerCompany->id,
+            'seller_company_id' => $sellerCompany->id,
+            'status' => 'approved',
+        ]);
+
+        Transaction::create([
+            'company_link_id' => $link->id,
+            'status' => 'order_accepted',
+            'title' => 'MCP未入金ラック作業',
+            'paid_date' => null,
+            'total_amount' => 330000,
+        ]);
+
+        Transaction::create([
+            'company_link_id' => $link->id,
+            'status' => 'order_accepted',
+            'title' => 'MCP入金済保守契約',
+            'paid_date' => '2026-08-31',
+            'paid_by_user_id' => $sellerUser->id,
+            'total_amount' => 110000,
+        ]);
+
+        // 売手: payment_status=unpaid で「未入金」のみ抽出
+        MeshuServer::actingAs($sellerUser)
+            ->tool(ListPendingTransactionsTool::class, ['side' => 'sell', 'payment_status' => 'unpaid'])
+            ->assertOk()
+            ->assertSee('MCP未入金ラック作業')
+            ->assertSee('未入金')
+            ->assertDontSee('MCP入金済保守契約');
+
+        // 買手: payment_status=unpaid で同じ取引が「未払金」として抽出
+        MeshuServer::actingAs($buyerUser)
+            ->tool(ListPendingTransactionsTool::class, ['side' => 'buy', 'payment_status' => 'unpaid'])
+            ->assertOk()
+            ->assertSee('MCP未入金ラック作業')
+            ->assertSee('未払金')
+            ->assertDontSee('MCP入金済保守契約');
+
+        // 買手: payment_status=paid で「支払済」および日付が抽出
+        MeshuServer::actingAs($buyerUser)
+            ->tool(ListPendingTransactionsTool::class, ['side' => 'buy', 'payment_status' => 'paid'])
+            ->assertOk()
+            ->assertSee('MCP入金済保守契約')
+            ->assertSee('支払済')
+            ->assertSee('2026-08-31')
+            ->assertDontSee('MCP未入金ラック作業');
+    }
 }

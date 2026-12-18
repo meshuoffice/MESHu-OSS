@@ -29,14 +29,14 @@
 <!-- フィルタ・検索カード -->
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-3">
-        <form method="get" action="{{ url('/buy') }}" class="row g-3 align-items-center">
-            <div class="col-12 col-md-5">
+        <form method="get" action="{{ url('/buy') }}" class="row g-2 align-items-center">
+            <div class="col-12 col-md-4">
                 <div class="input-group">
                     <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
                     <input type="text" name="keyword" class="form-control" placeholder="件名・販売先企業名で検索..." value="{{ $filters['keyword'] ?? '' }}">
                 </div>
             </div>
-            <div class="col-12 col-sm-6 col-md-4">
+            <div class="col-12 col-sm-6 col-md-3">
                 <select name="status" class="form-select">
                     <option value="">すべてのステータス</option>
                     <option value="estimate_request" {{ ($filters['status'] ?? '') === 'estimate_request' ? 'selected' : '' }}>見積 (回答待ち)</option>
@@ -47,10 +47,17 @@
                     <option value="order_declined" {{ ($filters['status'] ?? '') === 'order_declined' ? 'selected' : '' }}>注文辞退</option>
                 </select>
             </div>
-            <div class="col-12 col-md-3 d-grid d-md-flex gap-2">
-                <button type="submit" class="btn btn-outline-secondary w-100">絞り込む</button>
-                @if (!empty($filters['keyword']) || !empty($filters['status']))
-                    <a href="{{ url('/buy') }}" class="btn btn-outline-dark">クリア</a>
+            <div class="col-12 col-sm-6 col-md-2">
+                <select name="payment" class="form-select">
+                    <option value="">すべての支払状態</option>
+                    <option value="unpaid" {{ ($filters['payment'] ?? '') === 'unpaid' ? 'selected' : '' }}>未払金のみ</option>
+                    <option value="paid" {{ ($filters['payment'] ?? '') === 'paid' ? 'selected' : '' }}>支払済のみ</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-secondary flex-grow-1 text-nowrap">絞り込む</button>
+                @if (!empty($filters['keyword']) || !empty($filters['status']) || !empty($filters['payment']))
+                    <a href="{{ url('/buy') }}" class="btn btn-outline-dark flex-shrink-0 text-nowrap">クリア</a>
                 @endif
             </div>
         </form>
@@ -70,6 +77,7 @@
                     <th scope="col">販売先企業 (売手)</th>
                     <th scope="col">件名 / 案件名</th>
                     <th scope="col" style="width: 140px;">ステータス</th>
+                    <th scope="col" style="width: 145px;">支払状態 / 入金確認日</th>
                     <th scope="col">希望納期 / 確定納期</th>
                     <th scope="col" class="text-end">合計金額 (税込)</th>
                     <th scope="col">起票日時</th>
@@ -79,7 +87,7 @@
             <tbody>
                 @if (empty($list))
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
+                        <td colspan="9" class="text-center py-5 text-muted">
                             <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
                             取引データがありません。
                         </td>
@@ -112,6 +120,18 @@
                             </td>
                             <td>
                                 {!! \App\Models\Transaction::getBadgeHtml($tx['status'], 'buyer') !!}
+                            </td>
+                            <td>
+                                @if ($tx['status'] === 'order_accepted')
+                                    {!! \App\Models\Transaction::getPaymentBadgeHtml($tx['paid_date'] ?? null, $tx['status'], 'buyer') !!}
+                                    @if (!empty($tx['paid_date']))
+                                        <div class="small text-success fw-semibold mt-1 font-monospace">{{ date('Y/m/d', strtotime((string)$tx['paid_date'])) }}</div>
+                                    @else
+                                        <div class="small text-muted mt-1 font-monospace">入金確認: -</div>
+                                    @endif
+                                @else
+                                    <span class="text-muted small">-</span>
+                                @endif
                             </td>
                             <td>
                                 <div class="small">希望: {{ !empty($tx['desired_delivery_date']) ? date('Y/m/d', strtotime((string)$tx['desired_delivery_date'])) : '-' }}</div>

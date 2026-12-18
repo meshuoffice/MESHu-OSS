@@ -366,6 +366,7 @@ Route::middleware(['auth:web'])->group(function () {
         Route::get('/order-decline/{id}', [SellController::class, 'declineOrderConfirm'])->name('order_decline');
         Route::post('/order-decline/{id}', [SellController::class, 'submitDeclineOrder'])->name('submit_order_decline');
         Route::get('/order-decline-complete/{id}', [SellController::class, 'completeDeclineOrder'])->name('order_decline_complete');
+        Route::post('/payment/{id}', [SellController::class, 'updatePayment'])->whereNumber('id')->name('payment');
         Route::post('/comment/{id}', [SellController::class, 'postComment'])->name('comment');
         Route::post('/comment/delete/{id}', [SellController::class, 'deleteComment'])->name('comment.delete');
         Route::get('/attachment/{id}', [SellController::class, 'downloadAttachment'])->name('attachment');

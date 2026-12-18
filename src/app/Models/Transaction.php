@@ -17,6 +17,8 @@ class Transaction extends Model
         'title',
         'desired_delivery_date',
         'delivery_date',
+        'paid_date',
+        'paid_by_user_id',
         'is_tax_exempt',
         'tax_rate',
         'amount_rounding',
@@ -35,6 +37,8 @@ class Transaction extends Model
     protected $casts = [
         'desired_delivery_date' => 'date',
         'delivery_date'         => 'date',
+        'paid_date'             => 'date',
+        'paid_by_user_id'       => 'integer',
         'is_tax_exempt'         => 'integer',
         'tax_rate'              => 'integer',
         'subtotal_amount'       => 'integer',
@@ -49,6 +53,11 @@ class Transaction extends Model
     public function companyLink(): BelongsTo
     {
         return $this->belongsTo(CompanyLink::class, 'company_link_id');
+    }
+
+    public function paidByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'paid_by_user_id');
     }
 
     public function items(): HasMany
@@ -151,6 +160,54 @@ class Transaction extends Model
     }
 
     /**
+     * 入金状態（売手: 未入金/入金済、買手: 未払金/支払済）のラベルを取得
+     */
+    public static function getPaymentLabel(?string $paidDate, string $status, string $role = 'seller'): ?string
+    {
+        if ($status !== 'order_accepted') {
+            return null;
+        }
+
+        $isPaid = ($paidDate !== null && $paidDate !== '');
+        if ($role === 'buyer') {
+            return $isPaid ? '支払済' : '未払金';
+        }
+
+        return $isPaid ? '入金済' : '未入金';
+    }
+
+    /**
+     * 入金状態バッジHTMLを取得（order_accepted 以外は空文字）
+     */
+    public static function getPaymentBadgeHtml(?string $paidDate, string $status, string $role = 'seller', bool $showIcon = true, string $extraClass = '', bool $withDate = false): string
+    {
+        $label = static::getPaymentLabel($paidDate, $status, $role);
+        if ($label === null) {
+            return '';
+        }
+
+        $isPaid = ($paidDate !== null && $paidDate !== '');
+        if ($isPaid) {
+            $badgeClass = 'bg-success text-white';
+            $icon = 'bi-check-circle-fill';
+            if ($withDate) {
+                $label .= ' (' . date('Y/m/d', strtotime($paidDate)) . ')';
+            }
+        } elseif ($role === 'buyer') {
+            $badgeClass = 'bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+            $icon = 'bi-clock-history';
+        } else {
+            $badgeClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+            $icon = 'bi-exclamation-circle';
+        }
+
+        $iconHtml = $showIcon ? '<i class="bi ' . e($icon) . ' me-1"></i>' : '';
+        $classes = trim('badge ' . $badgeClass . ' px-2 py-1 ' . $extraClass);
+
+        return '<span class="' . e($classes) . '">' . $iconHtml . e($label) . '</span>';
+    }
+
+    /**
      * 購入側（買手: buyer）の取引一覧をページネーション付きで取得
      */
     public static function getBuyerPaginatedList(int $myCompanyId, array $filters = [], int $perPage = 10, int $page = 1, ?int $assignedUserId = null): array
@@ -179,6 +236,8 @@ class Transaction extends Model
                 't.title',
                 't.desired_delivery_date',
                 't.delivery_date',
+                't.paid_date',
+                't.paid_by_user_id',
                 't.is_tax_exempt',
                 't.tax_rate',
                 't.amount_rounding',
@@ -229,6 +288,17 @@ class Transaction extends Model
         // ステータスフィルター
         if (!empty($filters['status'])) {
             $builder->where('t.status', $filters['status']);
+        }
+
+        // 入金・支払状態フィルター（注文回答済の取引のみ対象）
+        if (!empty($filters['payment'])) {
+            if ($filters['payment'] === 'unpaid') {
+                $builder->where('t.status', 'order_accepted')
+                        ->whereNull('t.paid_date');
+            } elseif ($filters['payment'] === 'paid') {
+                $builder->where('t.status', 'order_accepted')
+                        ->whereNotNull('t.paid_date');
+            }
         }
 
         // キーワード検索（件名、相手企業名）
@@ -287,13 +357,15 @@ class Transaction extends Model
                 'partner.amount_rounding as partner_amount_rounding',
                 'partner.tax_rounding as partner_tax_rounding',
                 'cb.status as partner_badge_status',
+                'paid_user.user_name as paid_by_user_name',
             ])
             ->join('company_links as cl', 'cl.id', '=', 't.company_link_id')
             ->join('companies as partner', function ($join) use ($myCompanyId) {
                 $join->on('partner.id', '=', DB::raw("CASE WHEN cl.buyer_company_id = {$myCompanyId} THEN cl.seller_company_id ELSE cl.buyer_company_id END"));
             })
             ->where('partner.status', 'active')
-            ->leftJoin('company_badges as cb', 'cb.company_id', '=', 'partner.id');
+            ->leftJoin('company_badges as cb', 'cb.company_id', '=', 'partner.id')
+            ->leftJoin('users as paid_user', 'paid_user.id', '=', 't.paid_by_user_id');
 
         if ($assignedUserId !== null) {
             $builder->join('user_assigned_links as ual', 'ual.company_link_id', '=', 'cl.id')
