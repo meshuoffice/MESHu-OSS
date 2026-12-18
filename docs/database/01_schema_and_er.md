@@ -132,6 +132,8 @@ erDiagram
         text title "取引件名"
         date desired_delivery_date "買手希望納期"
         date delivery_date "確定納期"
+        date paid_date "入金日 (NULL:未入金/未払金)"
+        bigint paid_by_user_id FK "入金日登録ユーザーID"
         smallint is_tax_exempt "非課税フラグ (0:課税, 1:非課税)"
         smallint tax_rate "適用消費税率 (%)"
         rounding_type_enum amount_rounding "金額端数処理"
@@ -429,8 +431,12 @@ CREATE TYPE notice_target_scope_enum AS ENUM ('all', 'verified', 'unverified');
 ## 4. 取引管理テーブル群（Transactions）
 
 ### 4.1. `transactions`（取引ヘッダー）
-- **外部キー**: `company_link_id` $\rightarrow$ `company_links(id)` ON DELETE CASCADE
-- **インデックス**: `idx_transactions_link_status` on `(company_link_id, status)`
+- **外部キー**:
+  - `company_link_id` $\rightarrow$ `company_links(id)` ON DELETE CASCADE
+  - `paid_by_user_id` $\rightarrow$ `users(id)` ON DELETE SET NULL
+- **インデックス**:
+  - `idx_transactions_link_status` on `(company_link_id, status)`
+  - `idx_transactions_status_paid_date` on `(status, paid_date)`
 
 | カラム名 | データ型 | NULL許容 | デフォルト値 | 役割・用途 |
 | :--- | :--- | :---: | :---: | :--- |
@@ -440,6 +446,8 @@ CREATE TYPE notice_target_scope_enum AS ENUM ('all', 'verified', 'unverified');
 | `title` | TEXT | NO | - | 件名 / 案件名 |
 | `desired_delivery_date` | DATE | YES | NULL | 買手希望納期 |
 | `delivery_date` | DATE | YES | NULL | 確定納期 |
+| `paid_date` | DATE | YES | NULL | 入金日（NULL: 未入金/未払金、日付あり: 入金済/支払済。売手のみ登録・変更・取消可能） |
+| `paid_by_user_id` | BIGINT | YES | NULL | 入金日を登録・更新した売手ユーザーID（未入金・取消時はNULL） |
 | `is_tax_exempt` | SMALLINT | NO | 0 | 非課税フラグ（0: 課税, 1: 非課税） |
 | `tax_rate` | SMALLINT | YES | NULL | 適用消費税率（金額入力時に売手companiesよりスナップショット転記） |
 | `amount_rounding` | rounding_type_enum | YES | NULL | 金額端数処理（金額入力時に売手companiesよりスナップショット転記: round/floor/ceil） |
