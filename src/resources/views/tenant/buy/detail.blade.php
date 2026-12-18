@@ -86,9 +86,12 @@
                 <li class="breadcrumb-item active" aria-current="page">取引詳細 #{{ $tx['id'] }}</li>
             </ol>
         </nav>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
             <h1 class="h3 m-0 fw-bold">{{ $tx['title'] }}</h1>
             {!! \App\Models\Transaction::getBadgeHtml($tx['status'], 'buyer', true, 'fs-6') !!}
+            @if ($tx['status'] === 'order_accepted')
+                {!! \App\Models\Transaction::getPaymentBadgeHtml($tx['paid_date'] ?? null, $tx['status'], 'buyer', true, 'fs-6', true) !!}
+            @endif
         </div>
     </div>
     <div class="d-flex gap-2">
@@ -404,6 +407,52 @@
     <!-- 右サイドカラム (4) -->
     <div class="col-lg-4">
 
+        @if ($tx['status'] === 'order_accepted')
+            @php
+                $isPaid = !empty($tx['paid_date']);
+                $paidDateFormatted = $isPaid ? date('Y/m/d', strtotime((string)$tx['paid_date'])) : null;
+            @endphp
+            <!-- 支払状況（参照専用） -->
+            <div class="card card-custom bg-white shadow-sm mb-4 border-start border-4 {{ $isPaid ? 'border-success' : 'border-warning' }}" id="paymentStatusCard">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-arrow-left-right me-2 text-primary"></i>支払状況</h5>
+                    {!! \App\Models\Transaction::getPaymentBadgeHtml($tx['paid_date'] ?? null, $tx['status'], 'buyer', false) !!}
+                </div>
+                <div class="card-body p-3">
+                    @if ($isPaid)
+                        <div class="p-3 rounded bg-success-subtle bg-opacity-50 border border-success-subtle mb-3">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                <span class="fw-bold text-success">支払済（売手の入金確認完了）</span>
+                            </div>
+                            <div class="small text-muted">
+                                売手企業により {{ $paidDateFormatted }} 付で入金確認が登録されました。
+                            </div>
+                        </div>
+                    @else
+                        <div class="p-3 rounded bg-warning-subtle bg-opacity-50 border border-warning-subtle mb-3">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i class="bi bi-clock-history text-warning-emphasis fs-5"></i>
+                                <span class="fw-bold text-warning-emphasis">未払金（売手の入金確認待ち）</span>
+                            </div>
+                            <div class="small text-muted">
+                                売手企業が入金日を登録すると、自動的に「支払済」として反映されます。
+                            </div>
+                        </div>
+                    @endif
+
+                    <dl class="row mb-0 small">
+                        <dt class="col-5 text-muted">売手 入金確認日</dt>
+                        <dd class="col-7 font-monospace fw-bold {{ $isPaid ? 'text-success' : 'text-muted' }} mb-1">
+                            {{ $paidDateFormatted ?? '-' }}
+                        </dd>
+                        <dt class="col-5 text-muted">操作権限</dt>
+                        <dd class="col-7 text-muted mb-0"><i class="bi bi-lock-fill me-1"></i>参照専用（売手管理）</dd>
+                    </dl>
+                </div>
+            </div>
+        @endif
+
         <!-- 取引情報 -->
         <div class="card card-custom bg-white shadow-sm mb-4">
             <div class="card-header bg-white py-3 border-bottom">
@@ -418,6 +467,18 @@
                     <dd class="col-sm-8">
                         {!! \App\Models\Transaction::getBadgeHtml($tx['status'], 'buyer', false) !!}
                     </dd>
+
+                    @if ($tx['status'] === 'order_accepted')
+                        <dt class="col-sm-4 text-muted">支払状態</dt>
+                        <dd class="col-sm-8">
+                            {!! \App\Models\Transaction::getPaymentBadgeHtml($tx['paid_date'] ?? null, $tx['status'], 'buyer', false) !!}
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">入金確認日</dt>
+                        <dd class="col-sm-8 font-monospace {{ !empty($tx['paid_date']) ? 'fw-bold text-success' : 'text-muted' }}">
+                            {{ !empty($tx['paid_date']) ? date('Y/m/d', strtotime((string)$tx['paid_date'])) : '-' }}
+                        </dd>
+                    @endif
 
                     <dt class="col-sm-4 text-muted">希望納期</dt>
                     <dd class="col-sm-8 font-monospace">
@@ -496,7 +557,7 @@
                         @foreach ($histories as $h)
                             <li class="mb-2 pb-2 border-bottom">
                                 <div class="d-flex justify-content-between">
-                                    <span class="badge bg-secondary-subtle text-secondary">{{ \App\Models\Transaction::getLabel($h['status']) }}</span>
+                                    {!! \App\Models\TransactionHistory::getHistoryBadgeHtml($h['status'], $h['note'] ?? null) !!}
                                     <span class="text-muted">{{ date('m/d H:i', strtotime($h['created_at'])) }}</span>
                                 </div>
                                 <div class="text-dark fw-semibold mt-1">

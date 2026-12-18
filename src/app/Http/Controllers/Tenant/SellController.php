@@ -63,8 +63,14 @@ class SellController extends Controller
         $page           = (int)($request->get('page', 1));
         $perPage        = 10;
 
+        $payment = $request->get('payment');
+        if (!in_array($payment, ['unpaid', 'paid'], true)) {
+            $payment = null;
+        }
+
         $filters = [
             'status'  => $request->get('status'),
+            'payment' => $payment,
             'keyword' => trim((string)$request->get('keyword', '')),
         ];
 
@@ -560,5 +566,47 @@ class SellController extends Controller
             'Content-Disposition' => 'attachment; filename="' . rawurlencode($attachment['file_name']) . '"',
             'Content-Length'      => (string)strlen($attachment['file_data']),
         ]);
+    }
+
+    /**
+     * 20. 入金日の登録・変更・取消 (sell/payment/{id})
+     */
+    public function updatePayment(Request $request, int $id)
+    {
+        $companyId      = $this->getMyCompanyId();
+        $userId         = $this->getMyUserId();
+        $assignedUserId = $this->getAssignedUserIdFilter();
+
+        $tx = Transaction::getTransactionDetail($id, $companyId, $assignedUserId);
+        if (!$tx || $tx['my_role'] !== 'seller') {
+            abort(403, '指定された取引データが存在しないか、操作権限がありません。');
+        }
+
+        $action = (string)$request->input('action', 'save');
+        $paidDate = null;
+
+        if ($action !== 'clear') {
+            $validated = $request->validate([
+                'paid_date' => ['required', 'date_format:Y-m-d'],
+            ], [
+                'paid_date.required'    => '入金日を入力してください。',
+                'paid_date.date_format' => '入金日は正しい日付形式で入力してください。',
+            ]);
+            $paidDate = $validated['paid_date'];
+        }
+
+        try {
+            $result = $this->transactionService->updatePaymentDate($id, $companyId, $userId, $paidDate);
+        } catch (\DomainException $e) {
+            return redirect("/sell/detail/{$id}")->with('error', $e->getMessage());
+        }
+
+        $message = match ($result['action']) {
+            'cleared' => '入金日を取り消し、「未入金」に戻しました。',
+            'updated' => '入金日を ' . str_replace('-', '/', (string)$result['paid_date']) . ' に更新しました。',
+            default   => '入金日（' . str_replace('-', '/', (string)$result['paid_date']) . '）を登録しました。',
+        };
+
+        return redirect("/sell/detail/{$id}#paymentCard")->with('success', $message);
     }
 }

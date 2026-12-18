@@ -201,27 +201,43 @@
                                 $partnerName = $isBuyer ? ($act['seller_company_name'] ?? '相手企業') : ($act['buyer_company_name'] ?? '相手企業');
                                 $detailUrl = $isBuyer ? url('buy/detail/' . $act['transaction_id']) : url('sell/detail/' . $act['transaction_id']);
 
-                                $statusMeta = match ($act['history_status']) {
-                                    'estimate_request' => $isBuyer
-                                        ? ['title' => '見積依頼送信 (購入)', 'class' => 'text-primary', 'desc' => "{$partnerName} に対し見積依頼を送信しました。"]
-                                        : ['title' => '見積依頼受信 (販売)', 'class' => 'text-info', 'desc' => "{$partnerName} より見積依頼を受信しました。"],
-                                    'estimate_replied' => $isBuyer
-                                        ? ['title' => '見積回答受信 (購入)', 'class' => 'text-success', 'desc' => "{$partnerName} より見積回答を受領しました。"]
-                                        : ['title' => '見積回答送信 (販売)', 'class' => 'text-primary', 'desc' => "{$partnerName} に対し見積回答を送信しました。"],
-                                    'estimate_declined' => $isBuyer
-                                        ? ['title' => '見積辞退受領 (購入)', 'class' => 'text-secondary', 'desc' => "{$partnerName} より見積依頼の辞退連絡がありました。"]
-                                        : ['title' => '見積辞退 (販売)', 'class' => 'text-secondary', 'desc' => "{$partnerName} からの見積依頼を辞退しました。"],
-                                    'order_placed' => $isBuyer
-                                        ? ['title' => '注文送信 (購入)', 'class' => 'text-primary', 'desc' => "{$partnerName} に対し注文を確定・送信しました。"]
-                                        : ['title' => '新規注文受信 (販売)', 'class' => 'text-warning-emphasis', 'desc' => "{$partnerName} より注文を受信しました。"],
-                                    'order_accepted' => $isBuyer
-                                        ? ['title' => '注文承諾受領 (購入)', 'class' => 'text-success', 'desc' => "{$partnerName} が注文を承諾しました。"]
-                                        : ['title' => '注文承諾 (販売)', 'class' => 'text-success', 'desc' => "{$partnerName} からの注文を承諾しました。"],
-                                    'order_declined' => $isBuyer
-                                        ? ['title' => '注文辞退受領 (購入)', 'class' => 'text-danger', 'desc' => "{$partnerName} より注文辞退の連絡がありました。"]
-                                        : ['title' => '注文辞退 (販売)', 'class' => 'text-danger', 'desc' => "{$partnerName} からの注文を辞退しました。"],
-                                    default => ['title' => '取引ステータス更新', 'class' => 'text-muted', 'desc' => "{$partnerName} との取引ステータスが更新されました。"],
-                                };
+                                $paymentAction = \App\Models\TransactionHistory::detectPaymentAction($act['history_status'], $act['history_note'] ?? null);
+
+                                if ($paymentAction !== null) {
+                                    $statusMeta = match ($paymentAction) {
+                                        'registered' => $isBuyer
+                                            ? ['title' => '入金確認済 (購入)', 'class' => 'text-success', 'desc' => "{$partnerName} が入金日を登録しました（支払済）。"]
+                                            : ['title' => '入金日登録 (販売)', 'class' => 'text-success', 'desc' => "{$partnerName} との取引に入金日を登録しました。"],
+                                        'updated' => $isBuyer
+                                            ? ['title' => '入金確認日変更 (購入)', 'class' => 'text-info-emphasis', 'desc' => "{$partnerName} が入金確認日を変更しました。"]
+                                            : ['title' => '入金日変更 (販売)', 'class' => 'text-info-emphasis', 'desc' => "{$partnerName} との取引の入金日を変更しました。"],
+                                        default => $isBuyer
+                                            ? ['title' => '入金確認取消 (購入)', 'class' => 'text-danger', 'desc' => "{$partnerName} が入金日を取り消しました。"]
+                                            : ['title' => '入金取消 (販売)', 'class' => 'text-danger', 'desc' => "{$partnerName} との取引の入金日を取り消しました。"],
+                                    };
+                                } else {
+                                    $statusMeta = match ($act['history_status']) {
+                                        'estimate_request' => $isBuyer
+                                            ? ['title' => '見積依頼送信 (購入)', 'class' => 'text-primary', 'desc' => "{$partnerName} に対し見積依頼を送信しました。"]
+                                            : ['title' => '見積依頼受信 (販売)', 'class' => 'text-info', 'desc' => "{$partnerName} より見積依頼を受信しました。"],
+                                        'estimate_replied' => $isBuyer
+                                            ? ['title' => '見積回答受信 (購入)', 'class' => 'text-success', 'desc' => "{$partnerName} より見積回答を受領しました。"]
+                                            : ['title' => '見積回答送信 (販売)', 'class' => 'text-primary', 'desc' => "{$partnerName} に対し見積回答を送信しました。"],
+                                        'estimate_declined' => $isBuyer
+                                            ? ['title' => '見積辞退受領 (購入)', 'class' => 'text-secondary', 'desc' => "{$partnerName} より見積依頼の辞退連絡がありました。"]
+                                            : ['title' => '見積辞退 (販売)', 'class' => 'text-secondary', 'desc' => "{$partnerName} からの見積依頼を辞退しました。"],
+                                        'order_placed' => $isBuyer
+                                            ? ['title' => '注文送信 (購入)', 'class' => 'text-primary', 'desc' => "{$partnerName} に対し注文を確定・送信しました。"]
+                                            : ['title' => '新規注文受信 (販売)', 'class' => 'text-warning-emphasis', 'desc' => "{$partnerName} より注文を受信しました。"],
+                                        'order_accepted' => $isBuyer
+                                            ? ['title' => '注文承諾受領 (購入)', 'class' => 'text-success', 'desc' => "{$partnerName} が注文を承諾しました。"]
+                                            : ['title' => '注文承諾 (販売)', 'class' => 'text-success', 'desc' => "{$partnerName} からの注文を承諾しました。"],
+                                        'order_declined' => $isBuyer
+                                            ? ['title' => '注文辞退受領 (購入)', 'class' => 'text-danger', 'desc' => "{$partnerName} より注文辞退の連絡がありました。"]
+                                            : ['title' => '注文辞退 (販売)', 'class' => 'text-danger', 'desc' => "{$partnerName} からの注文を辞退しました。"],
+                                        default => ['title' => '取引ステータス更新', 'class' => 'text-muted', 'desc' => "{$partnerName} との取引ステータスが更新されました。"],
+                                    };
+                                }
 
                                 $actTime = strtotime((string)$act['activity_at']);
                                 $today = strtotime('today');

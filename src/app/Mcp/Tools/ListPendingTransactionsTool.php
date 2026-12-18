@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Throwable;
 
 #[Name('list_pending_transactions')]
-#[Description('担当している取引先との見積依頼・見積回答・注文などの案件一覧を取得します。「取引先から見積届いてない？」「未対応の受注はある？」といった確認に使用します。')]
+#[Description('担当している取引先との見積依頼・見積回答・注文・注文回答済（未入金／未払金／入金済／支払済）の案件一覧を取得します。「取引先から見積届いてない？」「未対応の受注はある？」「未入金の案件は？」「未払金はいくら？」といった確認に使用します。')]
 #[IsReadOnly]
 class ListPendingTransactionsTool extends Tool
 {
@@ -40,6 +40,7 @@ class ListPendingTransactionsTool extends Tool
 
             $side = strtolower(trim((string) $request->get('side', 'all')));
             $statusFilter = strtolower(trim((string) $request->get('status', 'pending')));
+            $paymentStatusFilter = strtolower(trim((string) $request->get('payment_status', 'all')));
             $limit = (int) $request->get('limit', self::DEFAULT_LIMIT);
             $limit = max(1, min(self::MAX_LIMIT, $limit));
             $companyId = (int) $company->id;
@@ -49,7 +50,14 @@ class ListPendingTransactionsTool extends Tool
                 ->whereIn('company_link_id', $allowedLinkIds)
                 ->orderBy('updated_at', 'desc');
 
-            if ($statusFilter === 'pending') {
+            if (in_array($paymentStatusFilter, ['unpaid', 'paid'], true)) {
+                $query->where('status', 'order_accepted');
+                if ($paymentStatusFilter === 'unpaid') {
+                    $query->whereNull('paid_date');
+                } else {
+                    $query->whereNotNull('paid_date');
+                }
+            } elseif ($statusFilter === 'pending') {
                 $query->whereIn('status', ['estimate_request', 'estimate_replied', 'order_placed']);
             } elseif ($statusFilter !== 'all' && array_key_exists($statusFilter, Transaction::$statuses)) {
                 $query->where('status', $statusFilter);
@@ -80,6 +88,13 @@ class ListPendingTransactionsTool extends Tool
                     ? (Transaction::$buyerStatusLabels[$tx->status] ?? $tx->status)
                     : (Transaction::$sellerStatusLabels[$tx->status] ?? $tx->status);
 
+                $paidDateStr = $tx->paid_date?->format('Y-m-d');
+                $paymentStatus = null;
+                if ($tx->status === 'order_accepted') {
+                    $paymentStatus = $paidDateStr !== null ? 'paid' : 'unpaid';
+                }
+                $paymentStatusLabel = Transaction::getPaymentLabel($paidDateStr, $tx->status, $myRole);
+
                 $transactions[] = [
                     'transaction_id' => (int) $tx->id,
                     'side' => ($myRole === 'buyer') ? 'buy' : 'sell',
@@ -87,6 +102,9 @@ class ListPendingTransactionsTool extends Tool
                     'title' => $tx->title,
                     'status' => $tx->status,
                     'status_label' => $statusLabel,
+                    'paid_date' => $paidDateStr,
+                    'payment_status' => $paymentStatus,
+                    'payment_status_label' => $paymentStatusLabel,
                     'desired_delivery_date' => $tx->desired_delivery_date?->format('Y-m-d'),
                     'delivery_date' => $tx->delivery_date?->format('Y-m-d'),
                     'total_amount' => (int) ($tx->total_amount ?? 0),
@@ -104,7 +122,7 @@ class ListPendingTransactionsTool extends Tool
 
             return Response::json([
                 'my_company' => $company->name,
-                'filter' => ['side' => $side, 'status' => $statusFilter],
+                'filter' => ['side' => $side, 'status' => $statusFilter, 'payment_status' => $paymentStatusFilter],
                 'count' => count($transactions),
                 'transactions' => $transactions,
             ]);
@@ -125,6 +143,9 @@ class ListPendingTransactionsTool extends Tool
             'status' => $schema->string()
                 ->enum(['pending', 'all', 'estimate_request', 'estimate_replied', 'order_placed', 'order_accepted', 'estimate_declined', 'order_declined'])
                 ->description('ステータス絞り込み（デフォルトは pending = 進行中の見積依頼・見積回答・注文）'),
+            'payment_status' => $schema->string()
+                ->enum(['all', 'unpaid', 'paid'])
+                ->description('入金・支払状態の絞り込み（unpaid: 注文回答済の未入金/未払金のみ, paid: 入金済/支払済のみ, all: 指定なし）'),
             'limit' => $schema->integer()
                 ->description('取得上限件数（1〜50、デフォルト20）'),
         ];

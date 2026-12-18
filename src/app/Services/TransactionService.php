@@ -484,6 +484,65 @@ class TransactionService
     }
 
     /**
+     * 入金日の登録・更新・取消（売手専用、注文回答済の取引のみ対象）
+     *
+     * @return array{action: string, previous_paid_date: ?string, paid_date: ?string}
+     */
+    public function updatePaymentDate(int $transactionId, int $sellerCompanyId, int $userId, ?string $paidDate): array
+    {
+        return DB::transaction(function () use ($transactionId, $sellerCompanyId, $userId, $paidDate) {
+            $tx = Transaction::find($transactionId);
+            if (!$tx) {
+                throw new \InvalidArgumentException('取引が存在しません。');
+            }
+
+            $link = CompanyLink::find($tx->company_link_id);
+            if (!$link || (int)$link->seller_company_id !== $sellerCompanyId) {
+                throw new \DomainException('入金日の登録・変更は売手企業のみ可能です。');
+            }
+
+            if ($tx->status !== 'order_accepted') {
+                throw new \DomainException('注文回答（取引完了）済みの取引のみ入金日の登録・取消が可能です。');
+            }
+
+            $previousPaidDate = $tx->paid_date?->format('Y-m-d');
+            $normalizedPaidDate = ($paidDate !== null && trim($paidDate) !== '') ? trim($paidDate) : null;
+
+            // 月次取引総額集計（updated_at基準）へ影響しないようタイムスタンプを更新せずに保存
+            $tx->timestamps = false;
+            $tx->paid_date = $normalizedPaidDate;
+            $tx->paid_by_user_id = $normalizedPaidDate !== null ? $userId : null;
+            $tx->save();
+
+            if ($normalizedPaidDate === null) {
+                $action = 'cleared';
+                $prevLabel = $previousPaidDate ? str_replace('-', '/', $previousPaidDate) : '-';
+                $note = "入金日（{$prevLabel}）を取り消し、未入金に戻しました。";
+            } elseif ($previousPaidDate === null) {
+                $action = 'registered';
+                $note = '入金日（' . str_replace('-', '/', $normalizedPaidDate) . '）を登録しました。';
+            } else {
+                $action = 'updated';
+                $note = '入金日を ' . str_replace('-', '/', $previousPaidDate) . ' → ' . str_replace('-', '/', $normalizedPaidDate) . ' に変更しました。';
+            }
+
+            TransactionHistory::create([
+                'transaction_id' => $transactionId,
+                'user_id'        => $userId,
+                'status'         => 'order_accepted',
+                'note'           => $note,
+                'created_at'     => now(),
+            ]);
+
+            return [
+                'action'             => $action,
+                'previous_paid_date' => $previousPaidDate,
+                'paid_date'          => $normalizedPaidDate,
+            ];
+        });
+    }
+
+    /**
      * 明細行の洗替同期
      */
     public function syncItems(int $transactionId, array $itemsData): void

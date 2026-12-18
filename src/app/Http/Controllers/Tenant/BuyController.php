@@ -63,8 +63,14 @@ class BuyController extends Controller
         $page           = (int)($request->get('page', 1));
         $perPage        = 10;
 
+        $payment = $request->get('payment');
+        if (!in_array($payment, ['unpaid', 'paid'], true)) {
+            $payment = null;
+        }
+
         $filters = [
             'status'  => $request->get('status'),
+            'payment' => $payment,
             'keyword' => trim((string)$request->get('keyword', '')),
         ];
 

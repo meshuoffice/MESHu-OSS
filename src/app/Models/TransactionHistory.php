@@ -35,6 +35,43 @@ class TransactionHistory extends Model
     }
 
     /**
+     * 履歴レコードが入金消込操作（登録・変更・取消）であるかを判定
+     */
+    public static function detectPaymentAction(string $status, ?string $note): ?string
+    {
+        if ($status !== 'order_accepted' || $note === null || $note === '') {
+            return null;
+        }
+
+        if (str_contains($note, '取り消し、未入金に戻しました')) {
+            return 'cleared';
+        }
+        if (str_starts_with($note, '入金日を') && str_contains($note, 'に変更しました')) {
+            return 'updated';
+        }
+        if (str_starts_with($note, '入金日（') && str_contains($note, 'を登録しました')) {
+            return 'registered';
+        }
+
+        return null;
+    }
+
+    /**
+     * ステータス履歴一覧用のバッジHTMLを生成
+     */
+    public static function getHistoryBadgeHtml(string $status, ?string $note = null): string
+    {
+        $paymentAction = static::detectPaymentAction($status, $note);
+
+        return match ($paymentAction) {
+            'registered' => '<span class="badge bg-success text-white"><i class="bi bi-check-circle-fill me-1"></i>入金日登録</span>',
+            'updated'    => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle"><i class="bi bi-calendar-event me-1"></i>入金日変更</span>',
+            'cleared'    => '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-arrow-counterclockwise me-1"></i>入金取消</span>',
+            default      => '<span class="badge bg-secondary-subtle text-secondary">' . e(Transaction::getLabel($status)) . '</span>',
+        };
+    }
+
+    /**
      * 指定取引のステータス変更履歴（操作ユーザー名・企業名付き）を取得
      */
     public static function getHistoriesWithUser(int $transactionId, string $direction = 'DESC'): array
